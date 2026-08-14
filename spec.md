@@ -158,7 +158,9 @@ type Glyph struct {
 }
 ```
 
-**Code to rune mapping**, in order of precedence: `/ToUnicode` CMap, `/Encoding` with `/Differences`, standard encoding tables (Standard, WinAnsi, MacRoman, PDFDoc), Adobe Glyph List name lookup, reverse lookup in the embedded font's `cmap` table via `golang.org/x/image/font/sfnt`. Unmapped codes become U+FFFD and increment the page's decode-failure counter.
+**Code to rune mapping**, in order of precedence: `/ToUnicode` CMap, `/Encoding` with `/Differences`, standard encoding tables (Standard, WinAnsi, MacRoman, PDFDoc), the TeX built-in encodings below, Adobe Glyph List name lookup, reverse lookup in the embedded font's `cmap` table via `golang.org/x/image/font/sfnt`. Unmapped codes become U+FFFD and increment the page's decode-failure counter.
+
+**TeX built-in encodings.** TeX emits its fonts as symbolic Type1 or CFF programs carrying neither `/Encoding` nor `/ToUnicode`, and sfnt parses neither format, so nothing in the PDF says how to read them. Each family is therefore matched by name and given its own table: OT1 for the text families, and OML (CMMI), OMS (CMSY), OMX (CMEX), and the AMS symbol sets (MSAM, MSBM) for the math families. Applying the wrong one of these is worse than applying none, since every table claims codes 0x00–0x7F, so a family whose layout is not transcribed — Euler, RSFS, wasy, stmaryrd — gets no table and keeps reporting decode failures. The delimiter segments TeX stacks to span several lines are also left unmapped: they have no reflowable representation, and the private-use codes conventionally assigned to them would collide with the superscript sentinels in §4.4. Math is extracted as characters, not structure; MathML stays out of scope per §1.
 
 **Invisible text (Tr 3)** normally drops. Exception: when a page contains no visible glyphs but does contain a mode-3 layer, keep it. That is the OCR layer of a searchable scan and it is the only text available.
 
@@ -465,7 +467,7 @@ Stream page processing rather than holding every page's glyph set. Retain only t
 
 *Extraction is measured, not gated.* Recall against `pdftotext` is recorded in the corpus manifest as a bucketed percentage rather than asserted, because another PDF tool is not ground truth — it makes different decisions about what counts as content. On `027-cropped-rotated-scaled`, pdftotext extracts 225 words to decant's 21; rendering the pages shows the difference is text that displays sideways or upside down, which §4.3 drops deliberately and a reader could not read anyway. On `012-libreoffice-form` the difference is form widget values, out of scope per §1. A gate would demand decant reproduce both. Recording the number instead means a change that silently drops text moves the manifest, which is what the manifest is for.
 
-The buckets that are not 100% each have a known cause: math symbol fonts on `009-pdflatex-geotopo` (75%, the largest open decode gap), deliberate rotation drops (10% and 0%), form widgets (90%), and emoji plus phone-number formatting (95%). A bucket falling for any other reason is a regression.
+The buckets that are not 100% each have a known cause: `009-pdflatex-geotopo` (85%, formerly 75% — the TeX math encodings in §4.2 closed most of that gap; what remains is XY-pic diagram arrows and stacked delimiters), deliberate rotation drops (10% and 0%), form widgets (90%), and emoji plus phone-number formatting (95%). A bucket falling for any other reason is a regression.
 
 Comparison normalizes what carries no meaning: case, edge punctuation, private-use superscript sentinels, and XML entities. Inline elements (`sup`, `em`, `span`, …) are treated as zero-width and block elements as separators, matching how a reader sees the text — treating a `<sup>` as a space splits the word it sits inside and reports it as lost.
 

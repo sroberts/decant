@@ -142,6 +142,11 @@ func (f *Font) loadSimple(xref *model.XRefTable, d types.Dict) {
 	// in a LaTeX document becomes U+FFFD.
 	if isTeXTextFont(f.BaseFont) {
 		base, useBase = &OT1Encoding, true
+	} else if t, ok := texMathEncoding(f.BaseFont); ok {
+		// The math families are the same problem one layer down: OT1 would
+		// be actively wrong for them, so each carries its own table. See
+		// texmath.go.
+		base, useBase = t, true
 	}
 
 	encObj, _ := xref.Dereference(d["Encoding"])

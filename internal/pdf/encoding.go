@@ -374,6 +374,12 @@ func GlyphNameToRune(name string) (rune, bool) {
 	if r, ok := glyphNames[name]; ok {
 		return r, true
 	}
+	// TeX math names -- alpha, summationdisplay, lessequal -- which the
+	// Adobe list does not carry. A dvips document naming them in
+	// /Differences fails exactly like one that supplies no encoding at all.
+	if r, ok := texMathGlyphs[name]; ok {
+		return r, true
+	}
 
 	// uniXXXX with one or more four-digit values; take the first.
 	if strings.HasPrefix(name, "uni") && len(name) >= 7 {

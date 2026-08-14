@@ -71,3 +71,34 @@ Adding either language would require relicensing decant or shipping the
 patterns under separate terms. If a permissively licensed Russian or Swedish
 pattern set appears, it can be dropped into `internal/hyphen/patterns/` and
 registered in `internal/hyphen/hyphen.go`.
+
+## TeX math font encodings
+
+`internal/pdf/texmath.go` carries two kinds of table for the TeX math
+families, described in spec section 4.2. Nothing is vendored; both are
+transcriptions of factual correspondences, and the sources are recorded here
+so the derivation can be checked rather than trusted.
+
+| Table | What it states | Derived from | License of the source |
+|---|---|---|---|
+| `omlNames`, `omsNames`, `omxNames`, `amsaNames`, `amsbNames` | which glyph each code selects in CMMI, CMSY, CMEX, MSAM, MSBM | the fonts' own AFM metrics in TeX Live (`cmmi10.afm`, `cmsy10.afm`, `cmex10.afm`, `msam10.afm`, `msbm10.afm`) | amsfonts, SIL OFL |
+| `texMathGlyphs` | which Unicode character each glyph name denotes | pdfTeX's `glyphtounicode.tex`, with `glyphtounicode-cmr.tex` and `glyphtounicode-cmex.tex` | LPPL |
+
+A font's encoding is a fact about how to read a file, not an expressive work,
+and the same correspondence is independently derivable from the Unicode
+character names and the amsfonts documentation. That is the basis for
+transcribing rather than treating these the way section 4.6 treats the LPPL
+hyphenation patterns, which are vendored verbatim as whole files and are the
+substance of what they license. Nine names absent from those sources are
+mapped by hand from the AMS macro they implement.
+
+Three mappings deliberately depart from `glyphtounicode.tex`. It resolves
+`Delta` to U+2206 INCREMENT, `Omega` to U+2126 OHM SIGN, and `mu` to U+00B5
+MICRO SIGN, all inherited from the Adobe glyph list. Those are compatibility
+characters that Unicode itself normalizes to the Greek letters, and in a math
+font the code is the letter; every other Greek name in the table already maps
+into the Greek block.
+
+Twenty-three names are deliberately left unmapped: the delimiter and arrow
+segments TeX stacks to span several lines, which `glyphtounicode.tex` places
+in the Adobe private use area. See the comment in `texmath.go`.

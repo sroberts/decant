@@ -57,12 +57,17 @@ func deterministicZip(w io.Writer, entries []zipEntry, modTime time.Time) error 
 
 	zw := zip.NewWriter(w)
 	for _, e := range ordered {
+		// ModifiedDate/ModifiedTime are deprecated in favour of Modified, but
+		// they are the only way to set a timestamp without archive/zip
+		// appending an Info-ZIP extended-timestamp extra field, which would
+		// break the byte-identical output principle 4 requires (spec section
+		// 2), and the zeroed extra fields section 4.9 specifies.
 		fh := &zip.FileHeader{
-			Name:         e.name,
+			Name: e.name,
+			//lint:ignore SA1019 Modified appends an extra field; see above.
 			ModifiedDate: dosDate,
+			//lint:ignore SA1019 Modified appends an extra field; see above.
 			ModifiedTime: dosTime,
-			// Deprecated in favor of Modified, but they are the only way to
-			// set a timestamp without triggering the extra field.
 		}
 		fh.SetMode(0o644)
 

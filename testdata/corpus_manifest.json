@@ -130,14 +130,14 @@
     "path": "009-pdflatex-geotopo/GeoTopo-komprimiert.pdf",
     "outcome": "ok",
     "pages": 117,
-    "blocks": 4316,
+    "blocks": 4299,
     "kinds": {
       "blockquote": 83,
       "figure": 3,
       "footnote": 8,
       "heading": 99,
-      "list": 119,
-      "paragraph": 3996,
+      "list": 126,
+      "paragraph": 3972,
       "table": 8
     },
     "headings": {
@@ -150,26 +150,26 @@
     },
     "chapters": 19,
     "multi_column_pages": 50,
-    "decode_failure_bucket": "\u003c5%",
-    "quality_score": 61,
-    "warnings": 18,
-    "fingerprint_sha": "92474b227f3297b5",
+    "decode_failure_bucket": "\u003c0.1%",
+    "quality_score": 98,
+    "warnings": 1,
+    "fingerprint_sha": "169e2000b0ca1716",
     "fingerprint_head": "h3 h3 p h1 p p h3 p p p p h3 p p p p p p h3 p p table p p ...",
-    "text_sha": "03c4eec66f4e4737",
-    "text_recall_bucket": "75%"
+    "text_sha": "1a8676094e4d8e9c",
+    "text_recall_bucket": "85%"
   },
   {
     "path": "009-pdflatex-geotopo/GeoTopo.pdf",
     "outcome": "ok",
     "pages": 117,
-    "blocks": 4316,
+    "blocks": 4299,
     "kinds": {
       "blockquote": 83,
       "figure": 3,
       "footnote": 8,
       "heading": 99,
-      "list": 119,
-      "paragraph": 3996,
+      "list": 126,
+      "paragraph": 3972,
       "table": 8
     },
     "headings": {
@@ -182,13 +182,13 @@
     },
     "chapters": 19,
     "multi_column_pages": 50,
-    "decode_failure_bucket": "\u003c5%",
-    "quality_score": 61,
-    "warnings": 18,
-    "fingerprint_sha": "92474b227f3297b5",
+    "decode_failure_bucket": "\u003c0.1%",
+    "quality_score": 98,
+    "warnings": 1,
+    "fingerprint_sha": "169e2000b0ca1716",
     "fingerprint_head": "h3 h3 p h1 p p h3 p p p p h3 p p p p p p h3 p p table p p ...",
-    "text_sha": "03c4eec66f4e4737",
-    "text_recall_bucket": "75%"
+    "text_sha": "1a8676094e4d8e9c",
+    "text_recall_bucket": "85%"
   },
   {
     "path": "010-pdflatex-forms/pdflatex-forms.pdf",

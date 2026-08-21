@@ -46,10 +46,20 @@ jobs:
       - name: Lint
         run: go vet ./...
 
+      # Pinned rather than tracked at latest. A staticcheck release that adds
+      # or drops a check turns a green main red with no change to the tree:
+      # v0.8.0 began reporting SA1019 on the ZIP timestamp fields and broke
+      # 6f14318, a file untouched since M1. .staticcheck-version is the single
+      # source of truth, shared with .devcontainer/setup.sh so a contributor's
+      # local run matches this one. Bump it deliberately, in its own PR.
+      - name: Resolve the pinned staticcheck version
+        id: staticcheck
+        run: echo "version=$(cat .staticcheck-version)" >>"$GITHUB_OUTPUT"
+
       - name: Lint (staticcheck)
         uses: dominikh/staticcheck-action@v1
         with:
-          version: latest
+          version: ${{ steps.staticcheck.outputs.version }}
           install-go: false
 
       - name: Test with race detector

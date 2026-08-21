@@ -19,8 +19,12 @@ for i in 1 2 3; do
   sleep $((i * 10))
 done
 
-echo "installing staticcheck"
-go install honnef.co/go/tools/cmd/staticcheck@latest
+# Pinned, and pinned to the same version CI uses -- see the comment in
+# ci.yml. A contributor running a different staticcheck gets a different
+# answer from the gate, which is how the SA1019 breakage reached main.
+staticcheck_version="$(cat "$(dirname "$0")/../.staticcheck-version")"
+echo "installing staticcheck $staticcheck_version"
+go install "honnef.co/go/tools/cmd/staticcheck@${staticcheck_version}"
 
 echo
 echo "verifying the toolchain:"

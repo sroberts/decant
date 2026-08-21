@@ -37,7 +37,9 @@ go run ./cmd/decant convert book.pdf --profile-file kobo.json
 make dist VERSION=v1.2.0                # rehearse the release build locally
 ```
 
-`epubcheck` (brew/apt) must be on `PATH` for the validation tests to run; they skip silently without it, and CI enforces them. staticcheck must be recent enough for the local Go version — reinstall with `go install honnef.co/go/tools/cmd/staticcheck@latest` if it reports "invalid Go version".
+`epubcheck` (brew/apt) must be on `PATH` for the validation tests to run; they skip silently without it, and CI enforces them.
+
+**staticcheck is pinned.** `.staticcheck-version` is the single source of truth, read by both `ci.yml` and `.devcontainer/setup.sh`. Install that exact version — `go install honnef.co/go/tools/cmd/staticcheck@$(cat .staticcheck-version)` — not `@latest`. A different version gives a different answer from the gate in both directions: an older one misses findings CI will fail on, and a newer one reports findings CI does not have. If it complains "invalid Go version" the pin is too old for your toolchain, which is a bump to make in a PR rather than to work around locally.
 
 ## Architecture
 
@@ -157,12 +159,14 @@ decant ships MIT, so vendored `hyph-utf8` hyphenation patterns must be MIT, BSD,
 
 Four workflows, split by latency budget.
 
-- `ci.yml` on every push and PR: build, gofmt, vet, staticcheck, race tests, the corpus manifest, epubcheck, a 60-second fuzz per target, and an 85% coverage floor. The floor lives in the **corpus** job, not the test job: without the corpus every corpus test skips and the total lands about seven points lower (80.3% against 87.3%), which would measure how much of the suite ran rather than how much code is covered.
+- `ci.yml` on every push and PR: build, gofmt, vet, staticcheck at the pinned version, race tests, the corpus manifest, epubcheck, a 60-second fuzz per target, and an 85% coverage floor. The floor lives in the **corpus** job, not the test job: without the corpus every corpus test skips and the total lands about seven points lower (80.3% against 87.3%), which would measure how much of the suite ran rather than how much code is covered.
 - `nightly.yml`: the full coverage suite with the corpus present, epubcheck and reading-order across every file, cross-compilation of all five release targets, a licence audit against what is actually linked, and a **10-minute** fuzz per target.
 - `flaky.yml` weekly: runs the suite five times under `-race` and reports anything that fails some runs but not all. `flaky-tests.json` records what has been seen and what came of it; entries stay after they are fixed, because the record is the useful part.
 - `acceptance.yml` weekly: recomputes `acceptance-rates.json` from PR history.
 
 Every apt install goes through `.github/actions/apt-install`, a composite action that retries with a per-attempt timeout. It is shell rather than a retry action because this repository audits what it depends on and a third-party action runs arbitrary code on the runner with the workflow token. The timeout matters more than the retry: the failure it exists for was an install that hung for twenty minutes, which a bare retry would not have caught because nothing had failed yet.
+
+**staticcheck is pinned in `.staticcheck-version`, not tracked at `latest`.** Tracking `latest` means a linter release can turn a green `main` red with no change to the tree, which is exactly what happened: v0.8.0 began reporting SA1019 on the deprecated `zip.FileHeader.ModifiedDate`/`ModifiedTime`, breaking a file untouched since M1 and a commit that had passed the same gate a week earlier. It cuts the other way too — the `//lint:ignore` directives that silence it become "unmatched directive" errors under any version that stops reporting it. Bumping the pin is a PR of its own, so the findings land in a review instead of on `main`.
 
 The licence audit uses `go list -deps`, not `go list -m all`. The latter includes test-only and tool dependencies — pdfcpu pulls in cobra for its own CLI — which are never linked into decant and whose licences we do not redistribute.
 

@@ -5,6 +5,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"flag"
@@ -178,16 +179,33 @@ func exitCode(err error, stderr io.Writer) int {
 	}
 }
 
+// parseFlags lets flag decide whether help was requested, even when "-h"
+// could be the value of another flag. Parse prints usage before returning
+// ErrHelp, so hold its output until we know which stream to use.
+func parseFlags(fs *flag.FlagSet, args []string, stdout io.Writer) error {
+	stderr := fs.Output()
+	var buf bytes.Buffer
+	fs.SetOutput(&buf)
+	err := fs.Parse(args)
+	fs.SetOutput(stderr)
+	if errors.Is(err, flag.ErrHelp) {
+		buf.WriteTo(stdout)
+	} else if err != nil {
+		buf.WriteTo(stderr)
+	}
+	return err
+}
+
 // parseArgs parses flags that may appear before, after, or between positional
 // arguments. The stdlib flag package stops at the first non-flag argument, so
 // "decant convert book.pdf -o out.epub" would otherwise fail. Re-parsing what
 // is left after each positional lets flag apply its own knowledge of which
 // flags take a value.
-func parseArgs(fs *flag.FlagSet, args []string) ([]string, error) {
+func parseArgs(fs *flag.FlagSet, args []string, stdout io.Writer) ([]string, error) {
 	var positional []string
 	rest := args
 	for {
-		if err := fs.Parse(rest); err != nil {
+		if err := parseFlags(fs, rest, stdout); err != nil {
 			return nil, err
 		}
 		if fs.NArg() == 0 {

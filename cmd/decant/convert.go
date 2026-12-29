@@ -20,7 +20,7 @@ func cmdConvert(ctx context.Context, args []string, stdout, stderr io.Writer) er
 	fs := flag.NewFlagSet("convert", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: decant convert <input.pdf> [-o output.epub] [flags]\n\n")
+		fmt.Fprintf(fs.Output(), "Usage: decant convert <input.pdf> [-o output.epub] [flags]\n\n")
 		fs.PrintDefaults()
 	}
 
@@ -51,7 +51,7 @@ func cmdConvert(ctx context.Context, args []string, stdout, stderr io.Writer) er
 		quiet         = fs.Bool("quiet", false, "suppress the summary on stderr")
 	)
 
-	positional, err := parseArgs(fs, args)
+	positional, err := parseArgs(fs, args, stdout)
 	if err != nil {
 		return usageError(err)
 	}

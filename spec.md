@@ -108,7 +108,8 @@ decant version
 | 5 | Converted with warnings, `--strict` set |
 | 6 | Malformed PDF beyond repair |
 
-Diagnostics go to stderr. `--json` output goes to stdout, unmixed.
+Explicit help (`-h`, `--help`) goes to stdout. Diagnostics, including usage on
+errors, go to stderr. `--json` output goes to stdout, unmixed.
 
 ## 4. Pipeline
 

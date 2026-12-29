@@ -18,7 +18,7 @@ func cmdProbe(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 	fs := flag.NewFlagSet("probe", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: decant probe <input.pdf> [--stage=glyphs|lines|blocks|structure] [--page=N] [--json]\n\n")
+		fmt.Fprintf(fs.Output(), "Usage: decant probe <input.pdf> [--stage=glyphs|lines|blocks|structure] [--page=N] [--json]\n\n")
 		fs.PrintDefaults()
 	}
 
@@ -28,7 +28,7 @@ func cmdProbe(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		asJSON   = fs.Bool("json", false, "emit JSON on stdout")
 		pageList = fs.String("pages", "", "page range, e.g. 5-20 (ignored when --page is set)")
 	)
-	positional, err := parseArgs(fs, args)
+	positional, err := parseArgs(fs, args, stdout)
 	if err != nil {
 		return usageError(err)
 	}
@@ -130,12 +130,12 @@ func cmdMeta(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	fs := flag.NewFlagSet("meta", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: decant meta <input.pdf> [--json]\n\n")
+		fmt.Fprintf(fs.Output(), "Usage: decant meta <input.pdf> [--json]\n\n")
 		fs.PrintDefaults()
 	}
 	asJSON := fs.Bool("json", false, "emit JSON on stdout")
 
-	positional, err := parseArgs(fs, args)
+	positional, err := parseArgs(fs, args, stdout)
 	if err != nil {
 		return usageError(err)
 	}

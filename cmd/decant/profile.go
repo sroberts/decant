@@ -18,16 +18,16 @@ func cmdProfile(args []string, stdout, stderr io.Writer) error {
 	fs := flag.NewFlagSet("profile", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "Usage: decant profile [--dump <name>] [-o file]\n\n")
-		fmt.Fprintf(stderr, "Write a built-in profile as a document to adapt.\n\n")
+		fmt.Fprintf(fs.Output(), "Usage: decant profile [--dump <name>] [-o file]\n\n")
+		fmt.Fprintf(fs.Output(), "Write a built-in profile as a document to adapt.\n\n")
 		fs.PrintDefaults()
-		fmt.Fprintf(stderr, "\nApply one with:\n  decant convert book.pdf --profile-file mine.json\n")
+		fmt.Fprintf(fs.Output(), "\nApply one with:\n  decant convert book.pdf --profile-file mine.json\n")
 	}
 
 	dump := fs.String("dump", "standard", "built-in profile to write: standard, crosspoint, minimal")
 	out := fs.String("o", "-", "output path; - writes to stdout")
 
-	if err := fs.Parse(args); err != nil {
+	if err := parseFlags(fs, args, stdout); err != nil {
 		return usageError(err)
 	}
 	if fs.NArg() > 0 {
